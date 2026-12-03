@@ -65,6 +65,25 @@
                                     onchange="toggleRotation(jmolApplet)">rotation
                             </label>
                         </div>
+
+                        <div class="checkbox-option" id="atom-labels">
+                            <label>
+                                <input id="atom-labels-input" style="margin-right:4px" type="checkbox"
+                                    onchange="showAtomLabels(jmolApplet)">atom labels
+                                <a href="#" data-toggle="tooltip"
+                                    title="Show element symbols and atom numbers"><sup>[?]</sup></a>
+                            </label>
+                        </div>
+
+                        <div class="checkbox-option" id="hide-hydrogens">
+                            <label>
+                                <input id="hide-hydrogens-input" style="margin-right:4px" type="checkbox"
+                                    onchange="hideHydrogens(jmolApplet)">hide hydrogens
+                                <a href="#" data-toggle="tooltip"
+                                    title="Hide hydrogen atoms"><sup>[?]</sup></a>
+                            </label>
+                        </div>
+
                     </div>
                 </div>
             </div>

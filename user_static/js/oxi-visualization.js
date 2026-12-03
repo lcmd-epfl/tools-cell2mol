@@ -89,7 +89,7 @@ function jsmolCrystal(data, ucell, parentHtmlId, appletName, supercellOptions, a
 
   //setup labels
   loadingScript += "; set labeloffset 2 2";
-  loadingScript += "; set fontSize 16";
+  loadingScript += "; set fontSize 8";
 
   //show bond order and connectivity
   loadingScript += "; model 0; " + atmCon + " ; select all ; " ;
@@ -224,6 +224,26 @@ function showLabels(viewer) {
   }
   Jmol.script(eval(viewer), jmolscript);
   return jmolscript;
+}
+
+function showAtomLabels(viewer) {
+      if ($("#atom-labels-input").is(":checked")) {
+              var jmolscript = 'set labelfor {all} "%e%i"';
+            } else {
+                    var jmolscript = "set labelfor {all} off";
+                  }
+      Jmol.script(eval(viewer), jmolscript);
+      return jmolscript;
+}
+
+function hideHydrogens(viewer) {
+      if ($("#hide-hydrogens-input").is(":checked")) {
+              var jmolscript = "set showHydrogens false";
+            } else {
+                    var jmolscript = "set showHydrogens true";
+                  }
+      Jmol.script(eval(viewer), jmolscript);
+      return jmolscript;
 }
 
 function labelOxStates(viewer, atom_indices, labeltext) {
