@@ -97,6 +97,37 @@
                 {# <input id="unpacked-input" style="margin-right:4px" type="checkbox" onchange="showUnpacked(jmolApplet);">unpacked #}
             </div>
 
+            <div class="measurement-options">
+            
+                <button type="button"
+                    class="measurement-toggle"
+                    id="measure-distance"
+                    aria-pressed="false"
+                    onclick="toggleMeasurementMode(jmolApplet, 'distance')">
+                    <span class="measurement-indicator"></span>
+                    <span>Distance</span>
+                </button>
+            
+                <button type="button"
+                    class="measurement-toggle"
+                    id="measure-angle"
+                    aria-pressed="false"
+                    onclick="toggleMeasurementMode(jmolApplet, 'angle')">
+                    <span class="measurement-indicator"></span>
+                    <span>Angle</span>
+                </button>
+            
+                <button type="button"
+                    class="measurement-toggle"
+                    id="measure-dihedral"
+                    aria-pressed="false"
+                    onclick="toggleMeasurementMode(jmolApplet, 'dihedral')">
+                    <span class="measurement-indicator"></span>
+                    <span>Dihedral</span>
+                </button>
+            
+            </div>
+
             <div class="xyzSelect" >
                 <div style="float:left; width: 220px;">
                     <label id="label_pos" style="text-align:right" hidden> Choose one structure to visualize:    </label>
