@@ -65,6 +65,25 @@
                                     onchange="toggleRotation(jmolApplet)">rotation
                             </label>
                         </div>
+
+                        <div class="checkbox-option" id="atom-labels">
+                            <label>
+                                <input id="atom-labels-input" style="margin-right:4px" type="checkbox"
+                                    onchange="showAtomLabels(jmolApplet)">atom labels
+                                <a href="#" data-toggle="tooltip"
+                                    title="Show element symbols and atom numbers"><sup>[?]</sup></a>
+                            </label>
+                        </div>
+
+                        <div class="checkbox-option" id="hide-hydrogens">
+                            <label>
+                                <input id="hide-hydrogens-input" style="margin-right:4px" type="checkbox"
+                                    onchange="hideHydrogens(jmolApplet)">hide hydrogens
+                                <a href="#" data-toggle="tooltip"
+                                    title="Hide hydrogen atoms"><sup>[?]</sup></a>
+                            </label>
+                        </div>
+
                     </div>
                 </div>
             </div>
@@ -76,6 +95,37 @@
             <div class="checkbox-option" id="unpacked">
                 <input class="c2minput" id="unpacked-input" style="margin:auto;" type="checkbox" onchange="c2mButton(jmolApplet);">
                 {# <input id="unpacked-input" style="margin-right:4px" type="checkbox" onchange="showUnpacked(jmolApplet);">unpacked #}
+            </div>
+
+            <div class="measurement-options">
+            
+                <button type="button"
+                    class="measurement-toggle"
+                    id="measure-distance"
+                    aria-pressed="false"
+                    onclick="toggleMeasurementMode(jmolApplet, 'distance')">
+                    <span class="measurement-indicator"></span>
+                    <span>Distance</span>
+                </button>
+            
+                <button type="button"
+                    class="measurement-toggle"
+                    id="measure-angle"
+                    aria-pressed="false"
+                    onclick="toggleMeasurementMode(jmolApplet, 'angle')">
+                    <span class="measurement-indicator"></span>
+                    <span>Angle</span>
+                </button>
+            
+                <button type="button"
+                    class="measurement-toggle"
+                    id="measure-dihedral"
+                    aria-pressed="false"
+                    onclick="toggleMeasurementMode(jmolApplet, 'dihedral')">
+                    <span class="measurement-indicator"></span>
+                    <span>Dihedral</span>
+                </button>
+            
             </div>
 
             <div class="xyzSelect" >

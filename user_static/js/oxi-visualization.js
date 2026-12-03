@@ -38,6 +38,7 @@ function jsmolCrystal(data, ucell, parentHtmlId, appletName, supercellOptions, a
     use: "HTML5",
     j2sPath: "../../user_static/js/jsmol/j2s",
     serverURL: "../../user_static/js/jsmol/php/jsmol.php",
+    pickCallback: "measurementAtomPicked",
     console: "jmolApplet_infodiv"
   };
 
@@ -89,11 +90,15 @@ function jsmolCrystal(data, ucell, parentHtmlId, appletName, supercellOptions, a
 
   //setup labels
   loadingScript += "; set labeloffset 2 2";
-  loadingScript += "; set fontSize 16";
-
+  loadingScript += "; set fontSize 8";
+  
+  //setup measurements
+  loadingScript += "; font measures 12";
+  loadingScript += "; color measures black";
+  loadingScript += "; set measurementUnits angstroms";
+  
   //show bond order and connectivity
   loadingScript += "; model 0; " + atmCon + " ; select all ; " ;
-
 
   Jmol.script(jsmolStructureviewer, loadingScript);
 
@@ -224,6 +229,163 @@ function showLabels(viewer) {
   }
   Jmol.script(eval(viewer), jmolscript);
   return jmolscript;
+}
+
+function showAtomLabels(viewer) {
+      if ($("#atom-labels-input").is(":checked")) {
+              var jmolscript = 'set labelfor {all} "%e%i"';
+            } else {
+                    var jmolscript = "set labelfor {all} off";
+                  }
+      Jmol.script(eval(viewer), jmolscript);
+      return jmolscript;
+}
+
+function hideHydrogens(viewer) {
+      if ($("#hide-hydrogens-input").is(":checked")) {
+              var jmolscript = "set showHydrogens false";
+            } else {
+                    var jmolscript = "set showHydrogens true";
+                  }
+      Jmol.script(eval(viewer), jmolscript);
+      return jmolscript;
+}
+
+// ==========================================
+// Interactive measurement tools
+// ==========================================
+
+var measurementMode = null;
+var measurementAtoms = [];
+var measurementViewer = null;
+
+var measurementAtomCounts = {
+    distance: 2,
+    angle: 3,
+    dihedral: 4
+};
+
+
+// Activate or deactivate a measurement mode
+
+function toggleMeasurementMode(viewer, mode) {
+
+    measurementViewer = viewer;
+
+    // Clicking the active button deactivates it
+    if (measurementMode === mode) {
+        measurementMode = null;
+    } else {
+        measurementMode = mode;
+    }
+
+    // Reset any unfinished measurement
+    measurementAtoms = [];
+
+    Jmol.script(viewer, "set highlight none");
+
+    // Update the appearance of all three buttons
+    $(".measurement-toggle")
+        .removeClass("active")
+        .attr("aria-pressed", "false");
+
+    // Activate the corresponding button
+    if (measurementMode !== null) {
+
+        $("#measure-" + measurementMode)
+            .addClass("active")
+            .attr("aria-pressed", "true");
+
+        // Enable interaction with the structure
+        toggleStrVisInteraction(true);
+    }
+
+    // Identify clicked atoms without changing
+    // the existing JSmol atom selection
+    Jmol.script(viewer,
+        "set picking identify; " +
+        "set measurementUnits angstroms"
+    );
+}
+
+
+// Highlight the atoms involved in an unfinished measurement
+
+function updateMeasurementHighlight() {
+
+    if (measurementAtoms.length === 0) {
+
+        Jmol.script(measurementViewer,
+            "set highlight none"
+        );
+
+    } else {
+
+        var atomExpression = measurementAtoms
+            .map(function(index) {
+                return "atomindex=" + index;
+            })
+            .join(" or ");
+
+        Jmol.script(measurementViewer,
+            "set highlight {" + atomExpression + "}"
+        );
+    }
+}
+
+
+// Called by JSmol whenever an atom is clicked
+
+function measurementAtomPicked(appletID, atomInfo, atomIndex) {
+
+    // Do nothing if measurement mode is inactive
+    if (measurementMode === null) {
+        return;
+    }
+
+    if (atomIndex === null || atomIndex === undefined) {
+        return;
+    }
+
+    atomIndex = Number(atomIndex);
+
+    // Ignore invalid atom indices
+    if (!Number.isInteger(atomIndex) || atomIndex < 0) {
+        return;
+    }
+
+    var previousIndex = measurementAtoms.indexOf(atomIndex);
+
+    // Clicking an already selected atom deselects it
+    if (previousIndex !== -1) {
+
+        measurementAtoms.splice(previousIndex, 1);
+
+    } else {
+
+        measurementAtoms.push(atomIndex);
+    }
+
+    // Update the visual highlighting
+    updateMeasurementHighlight();
+
+    // Check whether enough atoms have been selected
+    if (measurementAtoms.length ===
+        measurementAtomCounts[measurementMode]) {
+
+        var measurementScript = "measure " +
+            measurementAtoms.map(function(index) {
+                return "({" + index + "})";
+            }).join(" ");
+
+        // Create or remove the measurement
+        Jmol.script(measurementViewer, measurementScript);
+
+        // Prepare for the next measurement
+        measurementAtoms = [];
+
+        updateMeasurementHighlight();
+    }
 }
 
 function labelOxStates(viewer, atom_indices, labeltext) {
